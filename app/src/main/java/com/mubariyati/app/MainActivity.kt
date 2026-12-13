@@ -1,5 +1,6 @@
 package com.mubariyati.app
 
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.Bundle
@@ -44,13 +45,18 @@ private val Night = Color(0xFF08110F)
 private val Panel = Color(0xFF111E1A)
 private val Green = Color(0xFF43D6A0)
 private val Muted = Color(0xFF91A49B)
-private data class Source(val name: String, val site: String)
+private data class Source(val name: String, val site: String, val url: String)
 private val sources = listOf(
-    Source("آرام 1", "majedsport.lat"), Source("آرام 2", "syrianlive.org"),
-    Source("آرام 3", "yalla7.site"), Source("آرام 4", "yallashootmatch.com"),
-    Source("آرام 5", "yacine.site"), Source("آرام 6", "arkooora.com"),
-    Source("آرام 7", "uefa-koora.net"), Source("آرام 8", "livesporthd.online"),
-    Source("آرام 9", "kora-tv.tv"), Source("آرام 10", "kora4w.com")
+    Source("آرام 1", "majedsport.lat", "https://majedsport.lat/"),
+    Source("آرام 2", "syrianlive.org", "https://syrianlive.org/matches-today/"),
+    Source("آرام 3", "yalla7.site", "https://yalla7.site/"),
+    Source("آرام 4", "yallashootmatch.com", "https://yallashootmatch.com/"),
+    Source("آرام 5", "yacine.site", "https://yacine.site/"),
+    Source("آرام 6", "arkooora.com", "https://arkooora.com/"),
+    Source("آرام 7", "uefa-koora.net", "https://uefa-koora.net/"),
+    Source("آرام 8", "livesporthd.online", "https://livesporthd.online/"),
+    Source("آرام 9", "kora-tv.tv", "https://kora-tv.tv/"),
+    Source("آرام 10", "kora4w.com", "https://kora4w.com/")
 )
 
 class MainActivity : ComponentActivity() {
@@ -102,6 +108,9 @@ private fun MubariyatiApp() {
                 selected != null -> SourceScreen(
                     source = selected!!,
                     onBack = { selected = null },
+                    onOpenSite = {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(selected!!.url)))
+                    },
                     onPlay = { url ->
                         val parsed = Uri.parse(url.trim())
                         if (parsed.scheme !in listOf("https", "http") || parsed.host.isNullOrBlank()) {
@@ -170,7 +179,7 @@ private fun HomeScreen(onSelect: (Source) -> Unit) {
 }
 
 @Composable
-private fun SourceScreen(source: Source, onBack: () -> Unit, onPlay: (String) -> Unit, error: String?) {
+private fun SourceScreen(source: Source, onBack: () -> Unit, onOpenSite: () -> Unit, onPlay: (String) -> Unit, error: String?) {
     var url by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -185,7 +194,12 @@ private fun SourceScreen(source: Source, onBack: () -> Unit, onPlay: (String) ->
             Column(Modifier.fillMaxWidth().padding(18.dp)) {
                 Text("قائمة المباريات", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
-                Text("لا توجد بيانات مباريات مرتبطة بهذا القسم الآن. لعرض جدول المباريات، اربط التطبيق بواجهة بيانات تملك حق استخدامها.", color = Muted, lineHeight = 21.sp, fontSize = 13.sp)
+                Text("يمكنك زيارة الموقع المرتبط بهذا القسم. ستُفتح صفحته في المتصفح.", color = Muted, lineHeight = 21.sp, fontSize = 13.sp)
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(onClick = onOpenSite, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = Green)) {
+                    Text("زيارة ${source.site}")
+                }
+                Text("جدول المباريات ومشغّل الموقع يعرضهما الموقع نفسه، وليس التطبيق.", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
             }
         }
         Spacer(Modifier.height(14.dp))
